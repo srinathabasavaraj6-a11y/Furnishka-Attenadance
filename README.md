@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<Furnishka>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
@@ -76,40 +76,6 @@
 
     .inline-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
     .inline-row input { margin-bottom: 0; flex: 1; min-width: 140px; }
-
-    .face-box {
-      border: 1.5px dashed #93c5fd;
-      background: #f8faff;
-      border-radius: 16px;
-      padding: 12px;
-      margin-bottom: 12px;
-      text-align: center;
-    }
-    .face-frame {
-      position: relative;
-      width: 220px;
-      height: 220px;
-      margin: 0 auto 10px;
-      border-radius: 999px;
-      overflow: hidden;
-      border: 3px solid var(--primary);
-      background: #0f172a;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    video, img.face-preview {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      transform: scaleX(-1);
-    }
-    .face-placeholder {
-      color: #cbd5e1;
-      font-size: 12px;
-      padding: 16px;
-    }
-    .face-btns { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
 
     .msg {
       padding: 10px 12px; border-radius: 12px; font-size: 12.5px; margin-top: 10px; display: none;
@@ -227,27 +193,7 @@
     <!-- ================= EMPLOYEE VIEWS ================= -->
     <div id="empPresentTab" class="card emp-panel hidden">
       <h3>Mark Today's Attendance & OT</h3>
-      <p class="sub">Default time is auto-set. Capture your face, set OT hours, and submit.</p>
-
-      <!-- FACE AUTH CAMERA BOX -->
-      <div class="face-box">
-        <div class="face-frame">
-          <video id="faceVideo" autoplay playsinline muted class="hidden"></video>
-          <img id="facePreviewImg" class="face-preview hidden" alt="Captured Face" />
-          <div id="facePlaceholder" class="face-placeholder">Camera off<br/>Tap "Start Camera"</div>
-        </div>
-        <canvas id="faceCanvas" width="320" height="320" class="hidden"></canvas>
-
-        <div id="faceBadgeWrap" style="margin-bottom:8px;">
-          <span id="faceStatusBadge" class="status-pill st-l">Face Not Captured</span>
-        </div>
-
-        <div class="face-btns">
-          <button type="button" id="startCamBtn" onclick="startFaceCamera()">Start Camera</button>
-          <button type="button" id="captureFaceBtn" class="success hidden" onclick="captureFacePhoto()">Capture Face</button>
-          <button type="button" id="retakeFaceBtn" class="secondary hidden" onclick="retakeFacePhoto()">Retake</button>
-        </div>
-      </div>
+      <p class="sub">Default time is set automatically. Select status, OT hours, and submit.</p>
 
       <div class="grid-2">
         <div>
@@ -476,11 +422,9 @@
 
   <script>
     // Replace with your deployed Google Apps Script Web App URL (https://script.google.com/macros/s/.../exec)
-    const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbx_HPit4ErwE86GrwqSNxmvaj0kFuPhhmMdHYkDb60olO3012SuLOLo1lHy1oW9Zza4/exec";
+    const GAS_WEB_APP_URL = "YOUR_GAS_WEB_APP_URL";
 
     let currentUser = null;
-    let cameraStream = null;
-    let capturedFaceBase64 = "";
     let adminCache = {
       dashboard: null,
       employeeDetails: [],
@@ -542,92 +486,6 @@
       document.getElementById("expDay").innerHTML = `<option value="">All Days (1-31)</option>` + dayOpts;
     }
 
-    function stopFaceCamera() {
-      if (cameraStream) {
-        cameraStream.getTracks().forEach(t => t.stop());
-        cameraStream = null;
-      }
-      const video = document.getElementById("faceVideo");
-      video.srcObject = null;
-      video.classList.add("hidden");
-    }
-
-    async function startFaceCamera() {
-      clearMsg("attMsg");
-      capturedFaceBase64 = "";
-      document.getElementById("facePreviewImg").classList.add("hidden");
-      document.getElementById("facePlaceholder").classList.add("hidden");
-      document.getElementById("retakeFaceBtn").classList.add("hidden");
-
-      try {
-        stopFaceCamera();
-        cameraStream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: "user", width: { ideal: 480 }, height: { ideal: 480 } },
-          audio: false
-        });
-        const video = document.getElementById("faceVideo");
-        video.srcObject = cameraStream;
-        video.classList.remove("hidden");
-        document.getElementById("startCamBtn").classList.add("hidden");
-        document.getElementById("captureFaceBtn").classList.remove("hidden");
-        const badge = document.getElementById("faceStatusBadge");
-        badge.className = "status-pill st-hd";
-        badge.textContent = "Camera Active — Capture Face";
-      } catch (err) {
-        document.getElementById("facePlaceholder").classList.remove("hidden");
-        showMsg("attMsg", "Camera permission denied or unavailable: " + (err && err.message ? err.message : err), true);
-      }
-    }
-
-    function captureFacePhoto() {
-      const video = document.getElementById("faceVideo");
-      const canvas = document.getElementById("faceCanvas");
-      if (!video || !video.videoWidth) {
-        showMsg("attMsg", "Camera feed not ready yet.", true);
-        return;
-      }
-
-      const ctx = canvas.getContext("2d");
-      canvas.width = 320;
-      canvas.height = 320;
-      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-
-      capturedFaceBase64 = canvas.toDataURL("image/jpeg", 0.82);
-      const preview = document.getElementById("facePreviewImg");
-      preview.src = capturedFaceBase64;
-      preview.classList.remove("hidden");
-
-      stopFaceCamera();
-      document.getElementById("captureFaceBtn").classList.add("hidden");
-      document.getElementById("startCamBtn").classList.add("hidden");
-      document.getElementById("retakeFaceBtn").classList.remove("hidden");
-
-      const badge = document.getElementById("faceStatusBadge");
-      badge.className = "status-pill st-p";
-      badge.textContent = "Face Captured ✓";
-    }
-
-    function retakeFacePhoto() {
-      capturedFaceBase64 = "";
-      const badge = document.getElementById("faceStatusBadge");
-      badge.className = "status-pill st-l";
-      badge.textContent = "Face Not Captured";
-      startFaceCamera();
-    }
-
-    function resetFaceBox() {
-      stopFaceCamera();
-      capturedFaceBase64 = "";
-      document.getElementById("facePreviewImg").classList.add("hidden");
-      document.getElementById("facePlaceholder").classList.remove("hidden");
-      document.getElementById("startCamBtn").classList.remove("hidden");
-      document.getElementById("captureFaceBtn").classList.add("hidden");
-      document.getElementById("retakeFaceBtn").classList.add("hidden");
-      const badge = document.getElementById("faceStatusBadge");
-      badge.className = "status-pill st-l";
-      badge.textContent = "Face Not Captured";
-    }
-
     function showMsg(elId, text, isError) {
       const el = document.getElementById(elId);
       el.textContent = text;
@@ -670,7 +528,6 @@
         document.querySelectorAll(".adm-panel").forEach(p => p.classList.add("hidden"));
 
         if (currentUser.isAdmin) {
-          resetFaceBox();
           shell.classList.add("wide");
           document.getElementById("empTabs").classList.add("hidden");
           document.getElementById("adminTabs").classList.remove("hidden");
@@ -693,7 +550,6 @@
           const firstAdmBtn = document.querySelector("#adminTabs .tab-btn");
           switchAdminTab("admHomeTab", firstAdmBtn);
         } else {
-          resetFaceBox();
           setLogoutNow();
           shell.classList.remove("wide");
           document.getElementById("adminTabs").classList.add("hidden");
@@ -713,7 +569,6 @@
     }
 
     function handleLogout() {
-      resetFaceBox();
       currentUser = null;
       document.getElementById("loginPass").value = "";
       document.getElementById("portalView").classList.add("hidden");
@@ -721,8 +576,9 @@
     }
 
     function switchEmpTab(tabId, btnEl) {
-      if (tabId !== "empPresentTab") stopFaceCamera();
-      else if (!document.getElementById("logoutTime").value.trim()) setLogoutNow();
+      if (tabId === "empPresentTab" && !document.getElementById("logoutTime").value.trim()) {
+        setLogoutNow();
+      }
       document.querySelectorAll(".emp-panel").forEach(p => p.classList.add("hidden"));
       document.getElementById(tabId).classList.remove("hidden");
       document.querySelectorAll("#empTabs .tab-btn").forEach(b => b.classList.remove("active"));
@@ -748,11 +604,6 @@
       if (!currentUser || currentUser.isAdmin) return;
       clearMsg("attMsg");
 
-      if (!capturedFaceBase64) {
-        showMsg("attMsg", "Please start camera and capture your face photo before submitting.", true);
-        return;
-      }
-
       if (!document.getElementById("logoutTime").value.trim()) {
         setLogoutNow();
       }
@@ -766,9 +617,7 @@
         role: currentUser.role,
         status: document.getElementById("attStatus").value,
         otHours: document.getElementById("otHours").value,
-        logoutTime: document.getElementById("logoutTime").value.trim(),
-        facePhotoBase64: capturedFaceBase64,
-        faceCheckNote: "Face Captured"
+        logoutTime: document.getElementById("logoutTime").value.trim()
       };
 
       try {
