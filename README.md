@@ -422,7 +422,7 @@
 
   <script>
     // Replace with your deployed Google Apps Script Web App URL (https://script.google.com/macros/s/.../exec)
-    const GAS_WEB_APP_URL = "YOUR_GAS_WEB_APP_URL";
+    const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbx_HPit4ErwE86GrwqSNxmvaj0kFuPhhmMdHYkDb60olO3012SuLOLo1lHy1oW9Zza4/exec";
 
     let currentUser = null;
     let adminCache = {
