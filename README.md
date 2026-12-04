@@ -193,7 +193,7 @@
     <!-- ================= EMPLOYEE VIEWS ================= -->
     <div id="empPresentTab" class="card emp-panel hidden">
       <h3>Mark Today's Attendance & OT</h3>
-      <p class="sub">Default time is set automatically. Select status, OT hours, and submit.</p>
+      <p class="sub">Default time is set automatically. Select status, OT hours, and submit directly.</p>
 
       <div class="grid-2">
         <div>
@@ -422,7 +422,7 @@
 
   <script>
     // Replace with your deployed Google Apps Script Web App URL (https://script.google.com/macros/s/.../exec)
-    const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbx_HPit4ErwE86GrwqSNxmvaj0kFuPhhmMdHYkDb60olO3012SuLOLo1lHy1oW9Zza4/exec";
+    const GAS_WEB_APP_URL = "YOUR_GAS_WEB_APP_URL";
 
     let currentUser = null;
     let adminCache = {
